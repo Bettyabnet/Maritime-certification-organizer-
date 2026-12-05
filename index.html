@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46"><title>Maritime Certificate Manager</title>
+<style>
+:root{--navy:#102b46;--blue:#1d5278;--sky:#eaf2f8;--ink:#1c2b38;--muted:#718096;--line:#dce5ec;--bg:#f4f7fa;--white:#fff;--red:#b42318;--amber:#a15c07;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.5px}.brand small{display:block;color:#b8d0e3;font-weight:500;font-size:11px;letter-spacing:1.5px}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eef4;color:var(--navy)}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1180px;margin:24px auto;padding:0 18px}.hidden{display:none!important}
+.login{max-width:420px;margin:8vh auto;background:white;padding:28px;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px #102b4610}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 15px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd8e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 6px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}
+.stat strong{display:block;font-size:28px;color:var(--navy)}.stat span{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}.tabs button{background:#e5edf4;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar .search{max-width:320px}
+table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700;background:#f8fafc}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:750;background:#e8eef4;color:#40566a}.valid{background:#e7f5ed;color:var(--green)}.soon{background:#fff4df;color:var(--amber)}.expired{background:#ffebe9;color:var(--red)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+.modal{position:fixed;inset:0;background:#07182799;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}.modalbox{background:white;border-radius:16px;padding:22px;width:min(680px,100%);max-height:92vh;overflow:auto}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f3dfb4;border-radius:10px;color:#765016;font-size:13px;margin:14px 0}
+.empty{text-align:center;padding:35px;color:var(--muted)}#message{margin:12px 0;color:var(--red);font-size:13px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:14px}.wrap{margin:16px auto}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.stat{padding:13px}.stat strong{font-size:24px}th,td{white-space:nowrap}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚓ MARITIME CERTIFICATE MANAGER<small>SEAFARER & VESSEL DOCUMENT CONTROL</small></div><button id="logoutBtn" class="secondary hidden">Sign out</button></header>
+<section id="loginView" class="login">
+<h1>Welcome aboard</h1><p class="muted">Sign in to manage captain, crew and vessel documents.</p>
+<div class="notice">This is a private, single-administrator system. Your administrator account is created in Supabase, not through this screen.</div>
+<label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+<button id="loginBtn" style="width:100%;margin-top:18px">Sign in</button><div id="loginMsg"></div>
+</section>
+<main id="appView" class="wrap hidden">
+<div style="margin-bottom:18px"><h1>Document overview</h1><div class="muted">Keep every important maritime document organized and up to date.</div></div>
+<div class="grid">
+<div class="stat"><strong id="totalCount">0</strong><span>Total documents</span></div>
+<div class="stat"><strong id="validCount">0</strong><span>Valid</span></div>
+<div class="stat"><strong id="soonCount">0</strong><span>Expiring within 90 days</span></div>
+<div class="stat"><strong id="expiredCount">0</strong><span>Expired</span></div>
+</div>
+<div class="tabs">
+<button class="active" data-tab="all">All documents</button><button data-tab="captain">Captain</button><button data-tab="crew">Crew</button><button data-tab="vessel">Vessel</button>
+</div>
+<section class="panel">
+<div class="toolbar"><div><h2 id="sectionTitle">All documents</h2><span class="muted small">Certificates, licenses, identity and vessel records</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="search" class="search" placeholder="Search documents..."><button id="addBtn">＋ Add document</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Document</th><th>Category</th><th>Holder / vessel</th><th>Expiry date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="docRows"></tbody></table><div id="emptyState" class="empty hidden">No documents yet. Select “Add document” to create your first record.</div></div>
+</section>
+<div class="notice">Expiry status is calculated from the expiry date entered. This app is an organizer, not an issuing authority or legal verification service. Always confirm validity with the relevant flag state, administration or issuing authority.</div>
+</main>
+<div id="docModal" class="modal hidden"><div class="modalbox">
+<h2 id="modalTitle">Add document</h2>
+<form id="docForm"><input type="hidden" id="docId"><div class="formgrid">
+<div><label>Record type *</label><select id="scope" required><option value="captain">Captain</option><option value="crew">Crew member</option><option value="vessel">Vessel</option></select></div>
+<div><label>Category *</label><select id="category" required><option>Certificate of Competency</option><option>STCW / Safety Training</option><option>Medical Certificate</option><option>Passport / Seaman's Book</option><option>GMDSS / Radio</option><option>ECDIS / Navigation</option><option>Other Training</option><option>Vessel Registration</option><option>Safety / Statutory</option><option>Insurance</option><option>Other</option></select></div>
+<div class="full"><label>Document name *</label><input id="title" required placeholder="e.g. Master Mariner Certificate"></div>
+<div><label>Certificate / document number</label><input id="number" placeholder="Document number"></div>
+<div><label>Holder name or vessel name *</label><input id="holder" required placeholder="Name of person or vessel"></div>
+<div><label>Rank / vessel type</label><input id="rank" placeholder="e.g. Master / Cargo vessel"></div>
+<div><label>Issuing authority</label><input id="issuer" placeholder="Issuing authority"></div>
+<div><label>Issue date</label><input id="issueDate" type="date"></div>
+<div><label>Expiry date</label><input id="expiryDate" type="date"></div>
+<div class="full"><label>Upload file (PDF, JPG or PNG; max 15 MB)</label><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="muted small" id="fileNote">Files are stored in a private cloud bucket.</div></div>
+<div class="full"><label>Notes</label><textarea id="notes" rows="3" placeholder="Additional details"></textarea></div>
+</div><div id="formMsg"></div><div class="foot"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit" id="saveBtn">Save document</button></div></form>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* SETUP: paste your Supabase Project URL and anon/public key below.
+   Never put a service_role key in this file. */
+const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_KEY";
+const BUCKET = "maritime-documents";
+let db=null, records=[], activeTab="all", currentUser=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_")}
+function status(date){if(!date)return {label:"No expiry date",cls:"pill"};let d=new Date(date+"T23:59:59"),days=Math.ceil((d-new Date())/86400000);if(days<0)return{label:"Expired",cls:"pill expired"};if(days<=90)return{label:days+" days left",cls:"pill soon"};return{label:"Valid",cls:"pill valid"}}
+function msg(id,t){$(id).textContent=t||""}
+async function start(){if(!configured()){msg("loginMsg","Setup required: add your Supabase URL and anon key in the code first.");$("loginBtn").disabled=true;return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data}=await db.auth.getSession();if(data.session)await enter(data.session.user)}
+async function enter(user){currentUser=user;$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await load()}
+async function load(){let {data,error}=await db.from("documents").select("*").order("created_at",{ascending:false});if(error){alert("Could not load documents: "+error.message);return}records=data||[];render()}
+function render(){let valid=0,soon=0,expired=0;records.forEach(r=>{let s=status(r.expiry_date);if(s.label==="Valid")valid++;else if(s.label==="Expired")expired++;else if(s.cls.includes("soon"))soon++});$("totalCount").textContent=records.length;$("validCount").textContent=valid;$("soonCount").textContent=soon;$("expiredCount").textContent=expired;
+let q=$("search").value.toLowerCase();let rows=records.filter(r=>(activeTab==="all"||r.scope===activeTab)&&[r.title,r.category,r.holder_name,r.document_number,r.issuer].join(" ").toLowerCase().includes(q));
+$("docRows").innerHTML=rows.map(r=>{let s=status(r.expiry_date);return `<tr><td><b>${esc(r.title)}</b><div class="muted small">${esc(r.document_number||"")}</div></td><td>${esc(r.category)}</td><td>${esc(r.holder_name)}<div class="muted small">${esc(r.rank_or_type||"")}</div></td><td>${esc(r.expiry_date||"—")}</td><td><span class="${s.cls}">${esc(s.label)}</span></td><td><div class="actions">${r.file_path?`<button class="secondary" data-action="view" data-id="${r.id}">File</button>`:""}<button class="secondary" data-action="edit" data-id="${r.id}">Edit</button><button class="danger" data-action="delete" data-id="${r.id}">Delete</button></div></td></tr>`}).join("");
+$("emptyState").classList.toggle("hidden",rows.length!==0);$("sectionTitle").textContent=({all:"All documents",captain:"Captain documents",crew:"Crew documents",vessel:"Vessel documents"})[activeTab]}
+function openForm(r=null){$("docForm").reset();$("docId").value=r?.id||"";$("modalTitle").textContent=r?"Edit document":"Add document";$("scope").value=r?.scope||activeTab==="all"?"captain":activeTab;
+if(r){$("scope").value=r.scope;$("category").value=r.category;$("title").value=r.title;$("number").value=r.document_number||"";$("holder").value=r.holder_name;$("rank").value=r.rank_or_type||"";$("issuer").value=r.issuer||"";$("issueDate").value=r.issue_date||"";$("expiryDate").value=r.expiry_date||"";$("notes").value=r.notes||"";$("fileNote").textContent=r.file_path?"Existing file is attached. Upload a new file to replace it.":"No file attached."}else $("fileNote").textContent="Files are stored in a private cloud bucket.";
+msg("formMsg","");$("docModal").classList.remove("hidden")}
+async function signedFile(path){let {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,"_blank","noopener")}
+$("loginBtn").onclick=async()=>{msg("loginMsg","");let {error,data}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)msg("loginMsg",error.message);else await enter(data.user)};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("addBtn").onclick=()=>openForm();$("cancelBtn").onclick=()=>$("docModal").classList.add("hidden");$("search").oninput=render;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;render()});
+$("docRows").onclick=async e=>{let b=e.target.closest("button[data-action]");if(!b)return;let r=records.find(x=>x.id===b.dataset.id);try{if(b.dataset.action==="edit")openForm(r);if(b.dataset.action==="view")await signedFile(r.file_path);if(b.dataset.action==="delete"&&confirm("Delete this document record and its uploaded file?")){if(r.file_path)await db.storage.from(BUCKET).remove([r.file_path]);let {error}=await db.from("documents").delete().eq("id",r.id);if(error)throw error;await load()}}catch(err){alert(err.message)}};
+$("docForm").onsubmit=async e=>{e.preventDefault();$("saveBtn").disabled=true;msg("formMsg","Saving…");try{
+let id=$("docId").value||crypto.randomUUID(),old=records.find(x=>x.id===id),file=$("file").files[0],path=old?.file_path||null;
+if(file){if(file.size>15*1024*1024)throw Error("File is larger than 15 MB.");if(!["application/pdf","image/jpeg","image/png"].includes(file.type))throw Error("Only PDF, JPG and PNG files are allowed.");let ext=file.name.split(".").pop().toLowerCase();let newPath=currentUser.id+"/"+id+"."+ext;let {error}=await db.storage.from(BUCKET).upload(newPath,file,{upsert:true,contentType:file.type});if(error)throw error;if(path&&path!==newPath)await db.storage.from(BUCKET).remove([path]);path=newPath}
+let payload={id,scope:$("scope").value,category:$("category").value,title:$("title").value.trim(),document_number:$("number").value.trim()||null,holder_name:$("holder").value.trim(),rank_or_type:$("rank").value.trim()||null,issuer:$("issuer").value.trim()||null,issue_date:$("issueDate").value||null,expiry_date:$("expiryDate").value||null,notes:$("notes").value.trim()||null,file_path:path,owner_id:currentUser.id};
+let {error}=await db.from("documents").upsert(payload);if(error)throw error;$("docModal").classList.add("hidden");await load()
+}catch(err){msg("formMsg",err.message)}finally{$("saveBtn").disabled=false}};
+start();
+</script>
+</body></html>
