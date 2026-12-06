@@ -36,7 +36,36 @@ table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left
 <div class="notice">This is a private, single-administrator system. Your administrator account is created in Supabase, not through this screen.</div>
 <label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password">
-<button id="loginBtn" style="width:100%;margin-top:18px">Sign in</button><div id="loginMsg"></div>
+
+<button id="loginBtn" style="width:100%;margin-top:18px">Sign in</button>
+
+<button id="resetBtn" type="button" class="secondary" style="width:100%;margin-top:10px">
+  Forgot / Set Password
+</button>
+
+<div id="loginMsg"></div>
+
+<div id="setPasswordPanel" class="hidden">
+  <hr>
+  <h2>Create your password</h2>
+  <p class="muted">Choose a new password for your account.</p>
+
+  <label>New password</label>
+  <input id="newPassword" type="password" minlength="8"
+         autocomplete="new-password" placeholder="At least 8 characters">
+
+  <label>Confirm password</label>
+  <input id="confirmPassword" type="password" minlength="8"
+         autocomplete="new-password" placeholder="Repeat password">
+
+  <button id="savePasswordBtn" type="button"
+          style="width:100%;margin-top:15px">
+    Save Password
+  </button>
+
+  <div id="passwordMsg"></div>
+</div>
+
 </section>
 <main id="appView" class="wrap hidden">
 <div style="margin-bottom:18px"><h1>Document overview</h1><div class="muted">Keep every important maritime document organized and up to date.</div></div>
