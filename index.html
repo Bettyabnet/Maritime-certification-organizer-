@@ -175,6 +175,202 @@ $("emptyState").classList.toggle("hidden",rows.length!==0);$("sectionTitle").tex
 function openForm(r=null){$("docForm").reset();$("docId").value=r?.id||"";$("modalTitle").textContent=r?"Edit document":"Add document";$("scope").value=r?.scope||activeTab==="all"?"captain":activeTab;
 if(r){$("scope").value=r.scope;$("category").value=r.category;$("title").value=r.title;$("number").value=r.document_number||"";$("holder").value=r.holder_name;$("rank").value=r.rank_or_type||"";$("issuer").value=r.issuer||"";$("issueDate").value=r.issue_date||"";$("expiryDate").value=r.expiry_date||"";$("notes").value=r.notes||"";$("fileNote").textContent=r.file_path?"Existing file is attached. Upload a new file to replace it.":"No file attached."}else $("fileNote").textContent="Files are stored in a private cloud bucket.";
 msg("formMsg","");$("docModal").classList.remove("hidden")}
+  
+function ocrFind(lines, pattern) {
+  for (const line of lines) {
+    const match = line.match(pattern);
+    if (match && match[1]) return match[1].trim();
+  }
+  return "";
+}
+
+function ocrConvertDate(value) {
+  if (!value) return "";
+
+  const text = value.trim().replace(/,/g, "");
+  const match = text.match(
+    /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/
+  );
+
+  if (match) {
+    const a = Number(match[1]);
+    const b = Number(match[2]);
+    const year = Number(match[3]);
+
+    let day, month;
+
+    if (a > 12) {
+      day = a;
+      month = b;
+    } else if (b > 12) {
+      month = a;
+      day = b;
+    } else {
+      return "";
+    }
+
+    const date = new Date(year, month - 1, day);
+
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) return "";
+
+    return date.toISOString().slice(0, 10);
+  }
+
+  const date = new Date(text);
+  return isNaN(date) ? "" : date.toISOString().slice(0, 10);
+}
+
+function fillDocumentFields(raw) {
+  const lines = raw.split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  const find = pattern => ocrFind(lines, pattern);
+
+  const title = lines.find(x =>
+    /certificate|licence|license|passport|seaman/i.test(x)
+  );
+
+  const number = find(
+    /(?:certificate|document|licen[cs]e|reference)\s*(?:no\.?|number|#)\s*[:#.-]?\s*([A-Z0-9/-]{4,30})/i
+  );
+
+  const holder = find(
+    /(?:name of holder|holder name|full name|seafarer name)\s*[:.-]\s*(.{3,65})/i
+  );
+
+  const rank = find(
+    /(?:rank|capacity|position)\s*[:.-]\s*(.{2,45})/i
+  );
+
+  const issuer = lines.find(x =>
+    /maritime administration|maritime authority|marine department|coast guard|ministry|bureau veritas|lloyd/i.test(x)
+  );
+
+  const issue = find(
+    /(?:date of issue|issued on|issue date)\s*[:.-]\s*([A-Za-z0-9,./ -]{6,25})/i
+  );
+
+  const expiry = find(
+    /(?:date of expiry|expiry date|valid until|valid to)\s*[:.-]\s*([A-Za-z0-9,./ -]{6,25})/i
+  );
+
+  if (title) $("title").value = title;
+  if (number) $("number").value = number;
+  if (holder) $("holder").value = holder;
+  if (rank) $("rank").value = rank;
+  if (issuer) $("issuer").value = issuer;
+
+  const issueDate = ocrConvertDate(issue);
+  const expiryDate = ocrConvertDate(expiry);
+
+  if (issueDate) $("issueDate").value = issueDate;
+  if (expiryDate) $("expiryDate").value = expiryDate;
+
+  const text = raw.toLowerCase();
+
+  if (/medical certificate|medical examination/.test(text))
+    $("category").value = "Medical Certificate";
+  else if (/passport|seaman.?s book/.test(text))
+    $("category").value = "Passport / Seaman's Book";
+  else if (/gmdss|radio operator/.test(text))
+    $("category").value = "GMDSS / Radio";
+  else if (/ecdis/.test(text))
+    $("category").value = "ECDIS / Navigation";
+  else if (/stcw|basic safety|survival craft/.test(text))
+    $("category").value = "STCW / Safety Training";
+  else if (/certificate of competency|master mariner/.test(text))
+    $("category").value = "Certificate of Competency";
+
+  if (/vessel name|ship name|imo number|certificate of registry/.test(text))
+    $("scope").value = "vessel";
+  else if (/seafarer|crew member/.test(text))
+    $("scope").value = "crew";
+
+  $("scanMsg").textContent =
+    "Scanning complete. Please review all extracted details before saving.";
+}
+
+async function scanDocument() {
+  const file = $("file").files[0];
+
+  if (!file) {
+    $("scanMsg").textContent = "Please select a document first.";
+    return;
+  }
+
+  const button = $("scanBtn");
+  button.disabled = true;
+
+  try {
+    let pages = [];
+
+    if (file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf")) {
+
+      $("scanMsg").textContent = "Reading PDF...";
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      const pdf = await pdfjsLib.getDocument({
+        data: await file.arrayBuffer()
+      }).promise;
+
+      const count = Math.min(pdf.numPages, 3);
+
+      for (let i = 1; i <= count; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 1.7 });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: canvas.getContext("2d"),
+          viewport
+        }).promise;
+
+        pages.push(canvas);
+      }
+
+    } else {
+      pages = [file];
+    }
+
+    let combinedText = "";
+
+    for (let i = 0; i < pages.length; i++) {
+      $("scanMsg").textContent =
+        "Recognizing English text on page " + (i + 1) + "...";
+
+      const result = await Tesseract.recognize(
+        pages[i],
+        "eng"
+      );
+
+      combinedText += "\n" + result.data.text;
+    }
+
+    if (!combinedText.trim()) {
+      throw new Error("No readable text found. Try a clearer scan.");
+    }
+
+    fillDocumentFields(combinedText);
+
+  } catch (error) {
+    $("scanMsg").textContent =
+      "Scanning error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function signedFile(path){let {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,"_blank","noopener")}
 $("resetBtn").onclick = async () => {
   msg("loginMsg", "");
