@@ -97,10 +97,17 @@ table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left
 <div><label>Issue date</label><input id="issueDate" type="date"></div>
 <div><label>Expiry date</label><input id="expiryDate" type="date"></div>
 <div class="full"><label>Upload file (PDF, JPG or PNG; max 15 MB)</label><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="muted small" id="fileNote">Files are stored in a private cloud bucket.</div></div>
+<button type="button" class="secondary" id="scanBtn"
+style="margin-top:10px;width:100%">
+✨ Scan document &amp; fill details
+</button>
+<div id="scanMsg" class="muted small" style="margin-top:8px"></div>
 <div class="full"><label>Notes</label><textarea id="notes" rows="3" placeholder="Additional details"></textarea></div>
 </div><div id="formMsg"></div><div class="foot"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit" id="saveBtn">Save document</button></div></form>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 /* SETUP: paste your Supabase Project URL and anon/public key below.
    Never put a service_role key in this file. */
