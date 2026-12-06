@@ -1,125 +1,230 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b46"><title>Maritime Certificate Manager</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>Maritime Certificate Manager</title>
 <style>
 :root{--navy:#102b46;--blue:#1d5278;--sky:#eaf2f8;--ink:#1c2b38;--muted:#718096;--line:#dce5ec;--bg:#f4f7fa;--white:#fff;--red:#b42318;--amber:#a15c07;--green:#18794e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--navy);color:white;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-.brand{font-weight:800;letter-spacing:.5px}.brand small{display:block;color:#b8d0e3;font-weight:500;font-size:11px;letter-spacing:1.5px}
+.brand{font-weight:800;letter-spacing:.5px}
+.brand small{display:block;color:#b8d0e3;font-weight:500;font-size:11px;letter-spacing:1.5px}
 button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
-button.secondary{background:#e8eef4;color:var(--navy)}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1180px;margin:24px auto;padding:0 18px}.hidden{display:none!important}
+button.secondary{background:#e8eef4;color:var(--navy)}
+button.danger{background:#fff0ef;color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1180px;margin:24px auto;padding:0 18px}
+.hidden{display:none!important}
 .login{max-width:420px;margin:8vh auto;background:white;padding:28px;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px #102b4610}
-h1{font-size:25px;margin:0 0 5px}h2{font-size:19px;margin:0 0 15px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px}
+h1{font-size:25px;margin:0 0 5px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd8e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}
-label{display:block;font-weight:650;font-size:13px;margin:12px 0 6px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}
-.stat strong{display:block;font-size:28px;color:var(--navy)}.stat span{color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}.tabs button{background:#e5edf4;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar .search{max-width:320px}
-table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700;background:#f8fafc}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}
+.stat strong{display:block;font-size:28px;color:var(--navy)}
+.stat span{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.tabs button{background:#e5edf4;color:var(--navy)}
+.tabs button.active{background:var(--navy);color:white}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .search{max-width:320px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:700;background:#f8fafc}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
-.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:750;background:#e8eef4;color:#40566a}.valid{background:#e7f5ed;color:var(--green)}.soon{background:#fff4df;color:var(--amber)}.expired{background:#ffebe9;color:var(--red)}
-.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
-.modal{position:fixed;inset:0;background:#07182799;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}.modalbox{background:white;border-radius:16px;padding:22px;width:min(680px,100%);max-height:92vh;overflow:auto}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:750;background:#e8eef4;color:#40566a}
+.valid{background:#e7f5ed;color:var(--green)}
+.soon{background:#fff4df;color:var(--amber)}
+.expired{background:#ffebe9;color:var(--red)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:7px 9px;font-size:12px}
+.modal{position:fixed;inset:0;background:#07182799;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modalbox{background:white;border-radius:16px;padding:22px;width:min(680px,100%);max-height:92vh;overflow:auto}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.full{grid-column:1/-1}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .notice{padding:12px 14px;background:#fff8e8;border:1px solid #f3dfb4;border-radius:10px;color:#765016;font-size:13px;margin:14px 0}
-.empty{text-align:center;padding:35px;color:var(--muted)}#message{margin:12px 0;color:var(--red);font-size:13px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:14px}.wrap{margin:16px auto}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.stat{padding:13px}.stat strong{font-size:24px}th,td{white-space:nowrap}}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+#message{margin:12px 0;color:var(--red);font-size:13px}
+#loginMsg,#passwordMsg,#formMsg{margin-top:10px;color:var(--red);font-size:13px}
+@media(max-width:760px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  header{padding:14px}
+  .wrap{margin:16px auto}
+  .formgrid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .stat{padding:13px}
+  .stat strong{font-size:24px}
+  th,td{white-space:nowrap}
+}
 </style>
 </head>
 <body>
-<header><div class="brand">⚓ MARITIME CERTIFICATE MANAGER<small>SEAFARER & VESSEL DOCUMENT CONTROL</small></div><button id="logoutBtn" class="secondary hidden">Sign out</button></header>
+<header>
+  <div class="brand">⚓ MARITIME CERTIFICATE MANAGER<small>SEAFARER &amp; VESSEL DOCUMENT CONTROL</small></div>
+  <button id="logoutBtn" class="secondary hidden" type="button">Sign out</button>
+</header>
+
 <section id="loginView" class="login">
-<h1>Welcome aboard</h1><p class="muted">Sign in to manage captain, crew and vessel documents.</p>
-<div class="notice">This is a private, single-administrator system. Your administrator account is created in Supabase, not through this screen.</div>
-<label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+  <h1>Welcome aboard</h1>
+  <p class="muted">Sign in to manage captain, crew and vessel documents.</p>
+  <div class="notice">This is a private, single-administrator system. Your administrator account is created in Supabase, not through this screen.</div>
+  <label for="email">Email address</label>
+  <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+  <button id="loginBtn" type="button" style="width:100%;margin-top:18px">Sign in</button>
+  <button id="resetBtn" type="button" class="secondary" style="width:100%;margin-top:10px">Forgot / Set Password</button>
+  <div id="loginMsg" role="status" aria-live="polite"></div>
 
-<button id="loginBtn" style="width:100%;margin-top:18px">Sign in</button>
-
-<button id="resetBtn" type="button" class="secondary" style="width:100%;margin-top:10px">
-  Forgot / Set Password
-</button>
-
-<div id="loginMsg"></div>
-
-<div id="setPasswordPanel" class="hidden">
-  <hr>
-  <h2>Create your password</h2>
-  <p class="muted">Choose a new password for your account.</p>
-
-  <label>New password</label>
-  <input id="newPassword" type="password" minlength="8"
-         autocomplete="new-password" placeholder="At least 8 characters">
-
-  <label>Confirm password</label>
-  <input id="confirmPassword" type="password" minlength="8"
-         autocomplete="new-password" placeholder="Repeat password">
-
-  <button id="savePasswordBtn" type="button"
-          style="width:100%;margin-top:15px">
-    Save Password
-  </button>
-
-  <div id="passwordMsg"></div>
-</div>
-
+  <div id="setPasswordPanel" class="hidden">
+    <hr>
+    <h2>Create your password</h2>
+    <p class="muted">Choose a new password for your account.</p>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat password">
+    <button id="savePasswordBtn" type="button" style="width:100%;margin-top:15px">Save Password</button>
+    <div id="passwordMsg" role="status" aria-live="polite"></div>
+  </div>
 </section>
+
 <main id="appView" class="wrap hidden">
-<div style="margin-bottom:18px"><h1>Document overview</h1><div class="muted">Keep every important maritime document organized and up to date.</div></div>
-<div class="grid">
-<div class="stat"><strong id="totalCount">0</strong><span>Total documents</span></div>
-<div class="stat"><strong id="validCount">0</strong><span>Valid</span></div>
-<div class="stat"><strong id="soonCount">0</strong><span>Expiring within 90 days</span></div>
-<div class="stat"><strong id="expiredCount">0</strong><span>Expired</span></div>
-</div>
-<div class="tabs">
-<button class="active" data-tab="all">All documents</button><button data-tab="captain">Captain</button><button data-tab="crew">Crew</button><button data-tab="vessel">Vessel</button>
-</div>
-<section class="panel">
-<div class="toolbar"><div><h2 id="sectionTitle">All documents</h2><span class="muted small">Certificates, licenses, identity and vessel records</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="search" class="search" placeholder="Search documents..."><button id="addBtn">＋ Add document</button></div></div>
-<div class="tablewrap"><table><thead><tr><th>Document</th><th>Category</th><th>Holder / vessel</th><th>Expiry date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="docRows"></tbody></table><div id="emptyState" class="empty hidden">No documents yet. Select “Add document” to create your first record.</div></div>
-</section>
-<div class="notice">Expiry status is calculated from the expiry date entered. This app is an organizer, not an issuing authority or legal verification service. Always confirm validity with the relevant flag state, administration or issuing authority.</div>
+  <div style="margin-bottom:18px">
+    <h1>Document overview</h1>
+    <div class="muted">Keep every important maritime document organized and up to date.</div>
+  </div>
+  <div class="grid">
+    <div class="stat"><strong id="totalCount">0</strong><span>Total documents</span></div>
+    <div class="stat"><strong id="validCount">0</strong><span>Valid</span></div>
+    <div class="stat"><strong id="soonCount">0</strong><span>Expiring within 90 days</span></div>
+    <div class="stat"><strong id="expiredCount">0</strong><span>Expired</span></div>
+  </div>
+  <div class="tabs">
+    <button class="active" data-tab="all" type="button">All documents</button>
+    <button data-tab="captain" type="button">Captain</button>
+    <button data-tab="crew" type="button">Crew</button>
+    <button data-tab="vessel" type="button">Vessel</button>
+  </div>
+  <section class="panel">
+    <div class="toolbar">
+      <div><h2 id="sectionTitle">All documents</h2><span class="muted small">Certificates, licenses, identity and vessel records</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="search" class="search" placeholder="Search documents...">
+        <button id="addBtn" type="button">＋ Add document</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Document</th><th>Category</th><th>Holder / vessel</th><th>Expiry date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="docRows"></tbody>
+      </table>
+      <div id="emptyState" class="empty hidden">No documents yet. Select “Add document” to create your first record.</div>
+    </div>
+  </section>
+  <div class="notice">Expiry status is calculated from the expiry date entered. This app is an organizer, not an issuing authority or legal verification service. Always confirm validity with the relevant flag state, administration or issuing authority.</div>
 </main>
-<div id="docModal" class="modal hidden"><div class="modalbox">
-<h2 id="modalTitle">Add document</h2>
-<form id="docForm"><input type="hidden" id="docId"><div class="formgrid">
-<div><label>Record type *</label><select id="scope" required><option value="captain">Captain</option><option value="crew">Crew member</option><option value="vessel">Vessel</option></select></div>
-<div><label>Category *</label><select id="category" required><option>Certificate of Competency</option><option>STCW / Safety Training</option><option>Medical Certificate</option><option>Passport / Seaman's Book</option><option>GMDSS / Radio</option><option>ECDIS / Navigation</option><option>Other Training</option><option>Vessel Registration</option><option>Safety / Statutory</option><option>Insurance</option><option>Other</option></select></div>
-<div class="full"><label>Document name *</label><input id="title" required placeholder="e.g. Master Mariner Certificate"></div>
-<div><label>Certificate / document number</label><input id="number" placeholder="Document number"></div>
-<div><label>Holder name or vessel name *</label><input id="holder" required placeholder="Name of person or vessel"></div>
-<div><label>Rank / vessel type</label><input id="rank" placeholder="e.g. Master / Cargo vessel"></div>
-<div><label>Issuing authority</label><input id="issuer" placeholder="Issuing authority"></div>
-<div><label>Issue date</label><input id="issueDate" type="date"></div>
-<div><label>Expiry date</label><input id="expiryDate" type="date"></div>
-<div class="full"><label>Upload file (PDF, JPG or PNG; max 15 MB)</label><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="muted small" id="fileNote">Files are stored in a private cloud bucket.</div></div>
-<button type="button" class="secondary" id="scanBtn"
-style="margin-top:10px;width:100%">
-✨ Scan document &amp; fill details
-</button>
-<div id="scanMsg" class="muted small" style="margin-top:8px"></div>
-<div class="full"><label>Notes</label><textarea id="notes" rows="3" placeholder="Additional details"></textarea></div>
-</div><div id="formMsg"></div><div class="foot"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit" id="saveBtn">Save document</button></div></form>
-</div></div>
+
+<div id="docModal" class="modal hidden">
+  <div class="modalbox">
+    <h2 id="modalTitle">Add document</h2>
+    <form id="docForm">
+      <input type="hidden" id="docId">
+      <div class="formgrid">
+        <div>
+          <label for="scope">Record type *</label>
+          <select id="scope" required>
+            <option value="captain">Captain</option>
+            <option value="crew">Crew member</option>
+            <option value="vessel">Vessel</option>
+          </select>
+        </div>
+        <div>
+          <label for="category">Category *</label>
+          <select id="category" required>
+            <option>Certificate of Competency</option>
+            <option>STCW / Safety Training</option>
+            <option>Medical Certificate</option>
+            <option>Passport / Seaman's Book</option>
+            <option>GMDSS / Radio</option>
+            <option>ECDIS / Navigation</option>
+            <option>Other Training</option>
+            <option>Vessel Registration</option>
+            <option>Safety / Statutory</option>
+            <option>Insurance</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="full"><label for="title">Document name *</label><input id="title" required placeholder="e.g. Master Mariner Certificate"></div>
+        <div><label for="number">Certificate / document number</label><input id="number" placeholder="Document number"></div>
+        <div><label for="holder">Holder name or vessel name *</label><input id="holder" required placeholder="Name of person or vessel"></div>
+        <div><label for="rank">Rank / vessel type</label><input id="rank" placeholder="e.g. Master / Cargo vessel"></div>
+        <div><label for="issuer">Issuing authority</label><input id="issuer" placeholder="Issuing authority"></div>
+        <div><label for="issueDate">Issue date</label><input id="issueDate" type="date"></div>
+        <div><label for="expiryDate">Expiry date</label><input id="expiryDate" type="date"></div>
+        <div class="full">
+          <label for="file">Upload file (PDF, JPG or PNG; max 15 MB)</label>
+          <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+          <div class="muted small" id="fileNote">Files are stored in a private cloud bucket.</div>
+          <button type="button" class="secondary" id="scanBtn" style="margin-top:10px;width:100%">✨ Scan document &amp; fill details</button>
+          <div id="scanMsg" class="muted small" style="margin-top:8px" role="status" aria-live="polite"></div>
+        </div>
+        <div class="full"><label for="notes">Notes</label><textarea id="notes" rows="3" placeholder="Additional details"></textarea></div>
+      </div>
+      <div id="formMsg" role="status" aria-live="polite"></div>
+      <div class="foot">
+        <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+        <button type="submit" id="saveBtn">Save document</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-/* SETUP: paste your Supabase Project URL and anon/public key below.
-   Never put a service_role key in this file. */
+/* Supabase project configuration. Never put a service_role key in this file. */
 const SUPABASE_URL = "https://mrbdpbpgdrjdqxhnmxaa.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yYmRwYnBnZHJqZHF4aG5teGFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTY1MTcsImV4cCI6MjExMjA3MjUxN30.gvzFXyMZE2TNLPzuJ4HgYvnKC-XBePYUqal0hApOIio";
 const BUCKET = "maritime-documents";
-let db=null, records=[], activeTab="all", currentUser=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_")}
-function status(date){if(!date)return {label:"No expiry date",cls:"pill"};let d=new Date(date+"T23:59:59"),days=Math.ceil((d-new Date())/86400000);if(days<0)return{label:"Expired",cls:"pill expired"};if(days<=90)return{label:days+" days left",cls:"pill soon"};return{label:"Valid",cls:"pill valid"}}
-function msg(id,t){$(id).textContent=t||""}
+
+let db = null;
+let records = [];
+let activeTab = "all";
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+
+function configured() {
+  return SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("PASTE_") &&
+    !SUPABASE_ANON_KEY.includes("PASTE_");
+}
+
+function status(date) {
+  if (!date) return {label:"No expiry date", cls:"pill"};
+  const d = new Date(date + "T23:59:59");
+  const days = Math.ceil((d - new Date()) / 86400000);
+  if (days < 0) return {label:"Expired", cls:"pill expired"};
+  if (days <= 90) return {label:days + " days left", cls:"pill soon"};
+  return {label:"Valid", cls:"pill valid"};
+}
+
+function msg(id, text) {
+  $(id).textContent = text || "";
+}
 
 function showPasswordSetup() {
   $("setPasswordPanel").classList.remove("hidden");
@@ -128,157 +233,182 @@ function showPasswordSetup() {
 }
 
 async function start() {
-  if (!configured()) {
-    msg("loginMsg", "Supabase setup is required.");
-    $("loginBtn").disabled = true;
-    return;
-  }
-
-  db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-
-  db.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      showPasswordSetup();
+  try {
+    if (!configured()) {
+      msg("loginMsg", "Supabase setup is required.");
+      $("loginBtn").disabled = true;
+      return;
     }
-  });
 
-  const { data, error } = await db.auth.getSession();
+    if (!window.supabase || !window.supabase.createClient) {
+      throw new Error("Supabase library did not load. Check your internet connection and refresh.");
+    }
 
-  if (error) {
-    msg("loginMsg", error.message);
-    return;
-  }
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const type = new URLSearchParams(
-    location.hash.replace(/^#/, "")
-  ).get("type");
+    db.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") showPasswordSetup();
+    });
 
-  if (data.session && (type === "invite" || type === "recovery")) {
-    showPasswordSetup();
-    return;
-  }
+    const {data, error} = await db.auth.getSession();
+    if (error) throw error;
 
-  if (data.session) {
-    await enter(data.session.user);
+    const type = new URLSearchParams(location.hash.replace(/^#/, "")).get("type");
+
+    if (data.session && (type === "invite" || type === "recovery")) {
+      showPasswordSetup();
+      return;
+    }
+
+    if (data.session) await enter(data.session.user);
+  } catch (error) {
+    msg("loginMsg", "App startup error: " + error.message);
   }
 }
 
-async function enter(user){currentUser=user;$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await load()}
-async function load(){let {data,error}=await db.from("documents").select("*").order("created_at",{ascending:false});if(error){alert("Could not load documents: "+error.message);return}records=data||[];render()}
-function render(){let valid=0,soon=0,expired=0;records.forEach(r=>{let s=status(r.expiry_date);if(s.label==="Valid")valid++;else if(s.label==="Expired")expired++;else if(s.cls.includes("soon"))soon++});$("totalCount").textContent=records.length;$("validCount").textContent=valid;$("soonCount").textContent=soon;$("expiredCount").textContent=expired;
-let q=$("search").value.toLowerCase();let rows=records.filter(r=>(activeTab==="all"||r.scope===activeTab)&&[r.title,r.category,r.holder_name,r.document_number,r.issuer].join(" ").toLowerCase().includes(q));
-$("docRows").innerHTML=rows.map(r=>{let s=status(r.expiry_date);return `<tr><td><b>${esc(r.title)}</b><div class="muted small">${esc(r.document_number||"")}</div></td><td>${esc(r.category)}</td><td>${esc(r.holder_name)}<div class="muted small">${esc(r.rank_or_type||"")}</div></td><td>${esc(r.expiry_date||"—")}</td><td><span class="${s.cls}">${esc(s.label)}</span></td><td><div class="actions">${r.file_path?`<button class="secondary" data-action="view" data-id="${r.id}">File</button>`:""}<button class="secondary" data-action="edit" data-id="${r.id}">Edit</button><button class="danger" data-action="delete" data-id="${r.id}">Delete</button></div></td></tr>`}).join("");
-$("emptyState").classList.toggle("hidden",rows.length!==0);$("sectionTitle").textContent=({all:"All documents",captain:"Captain documents",crew:"Crew documents",vessel:"Vessel documents"})[activeTab]}
-function openForm(r=null){$("docForm").reset();$("docId").value=r?.id||"";$("modalTitle").textContent=r?"Edit document":"Add document";$("scope").value=r?.scope||activeTab==="all"?"captain":activeTab;
-if(r){$("scope").value=r.scope;$("category").value=r.category;$("title").value=r.title;$("number").value=r.document_number||"";$("holder").value=r.holder_name;$("rank").value=r.rank_or_type||"";$("issuer").value=r.issuer||"";$("issueDate").value=r.issue_date||"";$("expiryDate").value=r.expiry_date||"";$("notes").value=r.notes||"";$("fileNote").textContent=r.file_path?"Existing file is attached. Upload a new file to replace it.":"No file attached."}else $("fileNote").textContent="Files are stored in a private cloud bucket.";
-msg("formMsg","");$("docModal").classList.remove("hidden")}
-  
-function ocrFind(lines, pattern) {
-  for (const line of lines) {
-    const match = line.match(pattern);
-    if (match && match[1]) return match[1].trim();
+async function enter(user) {
+  currentUser = user;
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  await load();
+}
+
+async function load() {
+  const {data, error} = await db.from("documents").select("*").order("created_at", {ascending:false});
+  if (error) {
+    alert("Could not load documents: " + error.message);
+    return;
   }
-  return "";
+  records = data || [];
+  render();
+}
+
+function render() {
+  let valid = 0, soon = 0, expired = 0;
+  records.forEach(r => {
+    const s = status(r.expiry_date);
+    if (s.label === "Valid") valid++;
+    else if (s.label === "Expired") expired++;
+    else if (s.cls.includes("soon")) soon++;
+  });
+
+  $("totalCount").textContent = records.length;
+  $("validCount").textContent = valid;
+  $("soonCount").textContent = soon;
+  $("expiredCount").textContent = expired;
+
+  const q = $("search").value.toLowerCase();
+  const rows = records.filter(r =>
+    (activeTab === "all" || r.scope === activeTab) &&
+    [r.title, r.category, r.holder_name, r.document_number, r.issuer].join(" ").toLowerCase().includes(q)
+  );
+
+  $("docRows").innerHTML = rows.map(r => {
+    const s = status(r.expiry_date);
+    return `<tr>
+      <td><b>${esc(r.title)}</b><div class="muted small">${esc(r.document_number || "")}</div></td>
+      <td>${esc(r.category)}</td>
+      <td>${esc(r.holder_name)}<div class="muted small">${esc(r.rank_or_type || "")}</div></td>
+      <td>${esc(r.expiry_date || "—")}</td>
+      <td><span class="${s.cls}">${esc(s.label)}</span></td>
+      <td><div class="actions">
+        ${r.file_path ? `<button class="secondary" data-action="view" data-id="${r.id}" type="button">File</button>` : ""}
+        <button class="secondary" data-action="edit" data-id="${r.id}" type="button">Edit</button>
+        <button class="danger" data-action="delete" data-id="${r.id}" type="button">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+
+  $("emptyState").classList.toggle("hidden", rows.length !== 0);
+  $("sectionTitle").textContent = ({
+    all:"All documents", captain:"Captain documents",
+    crew:"Crew documents", vessel:"Vessel documents"
+  })[activeTab];
+}
+
+function openForm(r = null) {
+  $("docForm").reset();
+  $("docId").value = r?.id || "";
+  $("modalTitle").textContent = r ? "Edit document" : "Add document";
+  $("scope").value = r ? r.scope : (activeTab === "all" ? "captain" : activeTab);
+
+  if (r) {
+    $("scope").value = r.scope;
+    $("category").value = r.category;
+    $("title").value = r.title;
+    $("number").value = r.document_number || "";
+    $("holder").value = r.holder_name;
+    $("rank").value = r.rank_or_type || "";
+    $("issuer").value = r.issuer || "";
+    $("issueDate").value = r.issue_date || "";
+    $("expiryDate").value = r.expiry_date || "";
+    $("notes").value = r.notes || "";
+    $("fileNote").textContent = r.file_path
+      ? "Existing file is attached. Upload a new file to replace it."
+      : "No file attached.";
+  } else {
+    $("fileNote").textContent = "Files are stored in a private cloud bucket.";
+  }
+
+  msg("formMsg", "");
+  msg("scanMsg", "");
+  $("docModal").classList.remove("hidden");
 }
 
 function ocrConvertDate(value) {
   if (!value) return "";
-
   const text = value.trim().replace(/,/g, "");
-  const match = text.match(
-    /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/
-  );
+  const months = {
+    jan:1, feb:2, mar:3, apr:4, may:5, jun:6,
+    jul:7, aug:8, sep:9, oct:10, nov:11, dec:12
+  };
 
-  if (match) {
-    const a = Number(match[1]);
-    const b = Number(match[2]);
-    const year = Number(match[3]);
-
-    let day, month;
-
-    if (a > 12) {
-      day = a;
-      month = b;
-    } else if (b > 12) {
-      month = a;
-      day = b;
-    } else {
-      return "";
-    }
-
-    const date = new Date(year, month - 1, day);
-
-    if (
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    ) return "";
-
-    return date.toISOString().slice(0, 10);
+  let m = text.match(/(\d{1,2})[\s./-]*([A-Za-z]{3,9})[\s.,/-]*(\d{4})/i);
+  if (m) {
+    const day = Number(m[1]);
+    const month = months[m[2].slice(0,3).toLowerCase()];
+    const year = Number(m[3]);
+    const d = new Date(year, month - 1, day);
+    if (month && d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day)
+      return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
   }
 
-  const date = new Date(text);
-  return isNaN(date) ? "" : date.toISOString().slice(0, 10);
+  m = text.match(/([A-Za-z]{3,9})[\s./-]+(\d{1,2}),?[\s./-]+(\d{4})/i);
+  if (m) {
+    const month = months[m[1].slice(0,3).toLowerCase()];
+    const day = Number(m[2]);
+    const year = Number(m[3]);
+    const d = new Date(year, month - 1, day);
+    if (month && d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day)
+      return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  }
+
+  m = text.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+  if (m) {
+    const a = Number(m[1]), b = Number(m[2]), year = Number(m[3]);
+    let day, month;
+    if (a > 12) { day = a; month = b; }
+    else if (b > 12) { month = a; day = b; }
+    else return "";
+    const d = new Date(year, month - 1, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return "";
+    return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  }
+
+  return "";
 }
 
-
 function fillDocumentFields(raw) {
-  const lines = raw.split(/\r?\n/)
-    .map(x => x.trim())
-    .filter(Boolean);
-
+  const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
   const text = lines.join(" ").replace(/\s+/g, " ");
-  const lower = text.toLowerCase();
 
   function extract(pattern) {
     const m = text.match(pattern);
     return m && m[1] ? m[1].trim() : "";
   }
 
-  function parseDate(value) {
-    if (!value) return "";
-
-    const months = {
-      jan: 1, feb: 2, mar: 3, apr: 4,
-      may: 5, jun: 6, jul: 7, aug: 8,
-      sep: 9, oct: 10, nov: 11, dec: 12
-    };
-
-    let m = value.match(
-      /(\d{1,2})[\s./-]*([A-Za-z]{3,9})[\s.,/-]*(\d{4})/i
-    );
-
-    if (m) {
-      const day = Number(m[1]);
-      const month = months[m[2].slice(0, 3).toLowerCase()];
-      const year = Number(m[3]);
-
-      if (month && day <= 31)
-        return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-    }
-
-    m = value.match(
-      /([A-Za-z]{3,9})[\s./-]+(\d{1,2}),?[\s./-]+(\d{4})/i
-    );
-
-    if (m) {
-      const month = months[m[1].slice(0, 3).toLowerCase()];
-      const day = Number(m[2]);
-      const year = Number(m[3]);
-
-      if (month && day <= 31)
-        return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-    }
-
-    return ocrConvertDate(value);
-  }
-
-  // Document name
   let title = "";
-
   if (/certificate of competency|standards of training.*watchkeeping/i.test(text))
     title = "Certificate of Competency";
   else if (/medical certificate/i.test(text))
@@ -288,78 +418,41 @@ function fillDocumentFields(raw) {
   else if (/seaman.?s book/i.test(text))
     title = "Seaman's Book";
   else
-    title = lines.find(x =>
-      /certificate|licence|license|passport/i.test(x)
-    ) || "";
+    title = lines.find(x => /certificate|licence|license|passport/i.test(x)) || "";
 
-  // Certificate number
-  let number = extract(
-    /certificate\s*(?:no\.?|number|#)\s*[:#.]?\s*([A-Z0-9][A-Z0-9/-]{5,35})/i
-  );
+  let number = extract(/certificate\s*(?:no\.?|number|#)\s*[:#.]?\s*([A-Z0-9][A-Z0-9/-]{5,35})/i);
+  if (!number) number = extract(/\b(MAA\/[A-Z0-9/-]{6,35})\b/i);
 
-  if (!number) {
-    number = extract(
-      /\b(MAA\/[A-Z0-9/-]{6,35})\b/i
-    );
-  }
+  let holder = extract(/(?:name of holder|holder name|full name|seafarer name)\s*[:.-]?\s*([A-Z][A-Z ,.'-]{4,65})/i);
+  if (!holder) holder = extract(/certifies that\s+(.{4,65}?),?\s+has been found duly qualified/i);
 
-  // Certificate holder
-  let holder = extract(
-    /(?:name of holder|holder name|full name|seafarer name)\s*[:.-]?\s*([A-Z][A-Z ,.'-]{4,65})/i
-  );
-
-  if (!holder) {
-    holder = extract(
-      /certifies that\s+(.{4,65}?),?\s+has been found duly qualified/i
-    );
-  }
-
-  // Rank or capacity
-  let rank = extract(
-    /(?:rank|capacity|position)\s*[:.-]\s*([A-Z][A-Z ,'-]{2,45})/i
-  );
-
+  let rank = extract(/(?:rank|capacity|position)\s*[:.-]\s*([A-Z][A-Z ,'-]{2,45})/i);
   if (!rank) {
-    const capacity = lines.find(x =>
-      /\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i.test(x)
-    );
-
-    if (capacity) {
-      const match = capacity.match(
-        /\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i
-      );
+    const capacityLine = lines.find(x => /\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i.test(x));
+    if (capacityLine) {
+      const match = capacityLine.match(/\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i);
       if (match) rank = match[1];
     }
   }
 
-  // Issuing authority
   const issuer = lines.find(x =>
     /maritime administration|maritime authority|marine department|coast guard|ministry of transport|bureau veritas|lloyd/i.test(x)
   ) || "";
 
-  // Issue and expiry dates
-  let issue = extract(
-    /date of issue\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i
-  );
+  const issue = extract(/(?:date of issue|issued on|issue date)\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i);
+  const expiry = extract(/(?:date of expiry|expiry date|valid until|valid to|until)\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i);
 
-  let expiry = extract(
-    /(?:date of expiry|expiry date|valid until|valid to|until)\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i
-  );
-
-  // Fill only fields for which information was recognized.
   if (title) $("title").value = title;
   if (number) $("number").value = number;
   if (holder) $("holder").value = holder;
   if (rank) $("rank").value = rank;
   if (issuer) $("issuer").value = issuer;
 
-  const issueDate = parseDate(issue);
-  const expiryDate = parseDate(expiry);
-
+  const issueDate = ocrConvertDate(issue);
+  const expiryDate = ocrConvertDate(expiry);
   if (issueDate) $("issueDate").value = issueDate;
   if (expiryDate) $("expiryDate").value = expiryDate;
 
-  // Category recognition
   if (/medical certificate|medical examination/i.test(text))
     $("category").value = "Medical Certificate";
   else if (/passport|seaman.?s book/i.test(text))
@@ -373,89 +466,16 @@ function fillDocumentFields(raw) {
   else if (/stcw|basic safety|survival craft/i.test(text))
     $("category").value = "STCW / Safety Training";
 
-  // Record type
   if (/vessel name|ship name|imo number|certificate of registry/i.test(text))
     $("scope").value = "vessel";
   else if (/seafarer|crew member|certifies that/i.test(text))
     $("scope").value = "crew";
 
-  $("scanMsg").textContent =
-    "Scanning complete. Please review all extracted details before saving.";
-}
-
-  const lines = raw.split(/\r?\n/)
-    .map(x => x.trim())
-    .filter(Boolean);
-
-  const find = pattern => ocrFind(lines, pattern);
-
-  const title = lines.find(x =>
-    /certificate|licence|license|passport|seaman/i.test(x)
-  );
-
-  const number = find(
-    /(?:certificate|document|licen[cs]e|reference)\s*(?:no\.?|number|#)\s*[:#.-]?\s*([A-Z0-9/-]{4,30})/i
-  );
-
-  const holder = find(
-    /(?:name of holder|holder name|full name|seafarer name)\s*[:.-]\s*(.{3,65})/i
-  );
-
-  const rank = find(
-    /(?:rank|capacity|position)\s*[:.-]\s*(.{2,45})/i
-  );
-
-  const issuer = lines.find(x =>
-    /maritime administration|maritime authority|marine department|coast guard|ministry|bureau veritas|lloyd/i.test(x)
-  );
-
-  const issue = find(
-    /(?:date of issue|issued on|issue date)\s*[:.-]\s*([A-Za-z0-9,./ -]{6,25})/i
-  );
-
-  const expiry = find(
-    /(?:date of expiry|expiry date|valid until|valid to)\s*[:.-]\s*([A-Za-z0-9,./ -]{6,25})/i
-  );
-
-  if (title) $("title").value = title;
-  if (number) $("number").value = number;
-  if (holder) $("holder").value = holder;
-  if (rank) $("rank").value = rank;
-  if (issuer) $("issuer").value = issuer;
-
-  const issueDate = ocrConvertDate(issue);
-  const expiryDate = ocrConvertDate(expiry);
-
-  if (issueDate) $("issueDate").value = issueDate;
-  if (expiryDate) $("expiryDate").value = expiryDate;
-
-  const text = raw.toLowerCase();
-
-  if (/medical certificate|medical examination/.test(text))
-    $("category").value = "Medical Certificate";
-  else if (/passport|seaman.?s book/.test(text))
-    $("category").value = "Passport / Seaman's Book";
-  else if (/gmdss|radio operator/.test(text))
-    $("category").value = "GMDSS / Radio";
-  else if (/ecdis/.test(text))
-    $("category").value = "ECDIS / Navigation";
-  else if (/stcw|basic safety|survival craft/.test(text))
-    $("category").value = "STCW / Safety Training";
-  else if (/certificate of competency|master mariner/.test(text))
-    $("category").value = "Certificate of Competency";
-
-  if (/vessel name|ship name|imo number|certificate of registry/.test(text))
-    $("scope").value = "vessel";
-  else if (/seafarer|crew member/.test(text))
-    $("scope").value = "crew";
-
-  $("scanMsg").textContent =
-    "Scanning complete. Please review all extracted details before saving.";
+  $("scanMsg").textContent = "Scanning complete. Please review all extracted details before saving.";
 }
 
 async function scanDocument() {
   const file = $("file").files[0];
-
   if (!file) {
     $("scanMsg").textContent = "Please select a document first.";
     return;
@@ -465,96 +485,68 @@ async function scanDocument() {
   button.disabled = true;
 
   try {
+    if (!window.pdfjsLib || !window.Tesseract) {
+      throw new Error("The scanning libraries did not load. Check your internet connection and refresh.");
+    }
+
     let pages = [];
-
-    if (file.type === "application/pdf" ||
-        file.name.toLowerCase().endsWith(".pdf")) {
-
+    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
       $("scanMsg").textContent = "Reading PDF...";
-
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-      const pdf = await pdfjsLib.getDocument({
-        data: await file.arrayBuffer()
-      }).promise;
-
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
       const count = Math.min(pdf.numPages, 3);
 
       for (let i = 1; i <= count; i++) {
         const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 1.7 });
-
+        const viewport = page.getViewport({scale: 2});
         const canvas = document.createElement("canvas");
         canvas.width = viewport.width;
         canvas.height = viewport.height;
-
-        await page.render({
-          canvasContext: canvas.getContext("2d"),
-          viewport
-        }).promise;
-
+        await page.render({canvasContext:canvas.getContext("2d"), viewport}).promise;
         pages.push(canvas);
       }
-
     } else {
       pages = [file];
     }
 
     let combinedText = "";
-
     for (let i = 0; i < pages.length; i++) {
-      $("scanMsg").textContent =
-        "Recognizing English text on page " + (i + 1) + "...";
-
-      const result = await Tesseract.recognize(
-        pages[i],
-        "eng"
-      );
-
+      $("scanMsg").textContent = "Recognizing English text on page " + (i + 1) + "...";
+      const result = await Tesseract.recognize(pages[i], "eng");
       combinedText += "\n" + result.data.text;
     }
 
-    if (!combinedText.trim()) {
-      throw new Error("No readable text found. Try a clearer scan.");
-    }
-
+    if (!combinedText.trim()) throw new Error("No readable text found. Try a clearer scan.");
     fillDocumentFields(combinedText);
-
   } catch (error) {
-    $("scanMsg").textContent =
-      "Scanning error: " + error.message;
+    $("scanMsg").textContent = "Scanning error: " + error.message;
   } finally {
     button.disabled = false;
   }
 }
 
-async function signedFile(path){let {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,"_blank","noopener")}
+async function signedFile(path) {
+  const {data, error} = await db.storage.from(BUCKET).createSignedUrl(path, 60);
+  if (error) throw error;
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+
 $("resetBtn").onclick = async () => {
   msg("loginMsg", "");
-
   const email = $("email").value.trim();
-
   if (!email) {
     msg("loginMsg", "Please enter the captain's email first.");
     return;
   }
 
   $("resetBtn").disabled = true;
-
   try {
-    const { error } = await db.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo: location.origin + location.pathname
-      }
-    );
-
+    if (!db) throw new Error("Connection not ready. Refresh the page and try again.");
+    const {error} = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
     if (error) throw error;
-
-    msg("loginMsg",
-      "Password setup email sent. Please check your inbox."
-    );
+    msg("loginMsg", "Password setup email sent. Please check your inbox.");
   } catch (error) {
     msg("loginMsg", error.message);
   } finally {
@@ -564,7 +556,6 @@ $("resetBtn").onclick = async () => {
 
 $("savePasswordBtn").onclick = async () => {
   msg("passwordMsg", "");
-
   const password = $("newPassword").value;
   const confirm = $("confirmPassword").value;
 
@@ -572,50 +563,157 @@ $("savePasswordBtn").onclick = async () => {
     msg("passwordMsg", "Password must be at least 8 characters.");
     return;
   }
-
   if (password !== confirm) {
     msg("passwordMsg", "Passwords do not match.");
     return;
   }
 
   $("savePasswordBtn").disabled = true;
-
   try {
-    const { data, error } = await db.auth.updateUser({
-      password: password
-    });
-
+    if (!db) throw new Error("Connection not ready. Refresh the page and try again.");
+    const {data, error} = await db.auth.updateUser({password});
     if (error) throw error;
 
     $("setPasswordPanel").classList.add("hidden");
     $("newPassword").value = "";
     $("confirmPassword").value = "";
-
     history.replaceState(null, "", location.pathname);
-
     msg("loginMsg", "Password updated successfully.");
-
-    if (data.user) {
-      await enter(data.user);
-    }
+    if (data.user) await enter(data.user);
   } catch (error) {
     msg("passwordMsg", error.message);
   } finally {
     $("savePasswordBtn").disabled = false;
   }
 };
-$("loginBtn").onclick=async()=>{msg("loginMsg","");let {error,data}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)msg("loginMsg",error.message);else await enter(data.user)};
-$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
-$("scanBtn").onclick=scanDocument;
-$("addBtn").onclick=()=>openForm();$("cancelBtn").onclick=()=>$("docModal").classList.add("hidden");$("search").oninput=render;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;render()});
-$("docRows").onclick=async e=>{let b=e.target.closest("button[data-action]");if(!b)return;let r=records.find(x=>x.id===b.dataset.id);try{if(b.dataset.action==="edit")openForm(r);if(b.dataset.action==="view")await signedFile(r.file_path);if(b.dataset.action==="delete"&&confirm("Delete this document record and its uploaded file?")){if(r.file_path)await db.storage.from(BUCKET).remove([r.file_path]);let {error}=await db.from("documents").delete().eq("id",r.id);if(error)throw error;await load()}}catch(err){alert(err.message)}};
-$("docForm").onsubmit=async e=>{e.preventDefault();$("saveBtn").disabled=true;msg("formMsg","Saving…");try{
-let id=$("docId").value||crypto.randomUUID(),old=records.find(x=>x.id===id),file=$("file").files[0],path=old?.file_path||null;
-if(file){if(file.size>15*1024*1024)throw Error("File is larger than 15 MB.");if(!["application/pdf","image/jpeg","image/png"].includes(file.type))throw Error("Only PDF, JPG and PNG files are allowed.");let ext=file.name.split(".").pop().toLowerCase();let newPath=currentUser.id+"/"+id+"."+ext;let {error}=await db.storage.from(BUCKET).upload(newPath,file,{upsert:true,contentType:file.type});if(error)throw error;if(path&&path!==newPath)await db.storage.from(BUCKET).remove([path]);path=newPath}
-let payload={id,scope:$("scope").value,category:$("category").value,title:$("title").value.trim(),document_number:$("number").value.trim()||null,holder_name:$("holder").value.trim(),rank_or_type:$("rank").value.trim()||null,issuer:$("issuer").value.trim()||null,issue_date:$("issueDate").value||null,expiry_date:$("expiryDate").value||null,notes:$("notes").value.trim()||null,file_path:path,owner_id:currentUser.id};
-let {error}=await db.from("documents").upsert(payload);if(error)throw error;$("docModal").classList.add("hidden");await load()
-}catch(err){msg("formMsg",err.message)}finally{$("saveBtn").disabled=false}};
+
+$("loginBtn").onclick = async () => {
+  const button = $("loginBtn");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  msg("loginMsg", "Connecting securely...");
+
+  try {
+    if (!db) throw new Error("Connection not ready. Refresh the page and try again.");
+    const {data, error} = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+    if (error) throw error;
+    if (!data.user) throw new Error("Login failed. Please try again.");
+    await enter(data.user);
+  } catch (error) {
+    msg("loginMsg", "Sign-in failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign in";
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  try {
+    if (db) await db.auth.signOut();
+  } finally {
+    location.reload();
+  }
+};
+
+$("scanBtn").onclick = scanDocument;
+$("addBtn").onclick = () => openForm();
+$("cancelBtn").onclick = () => $("docModal").classList.add("hidden");
+$("search").oninput = render;
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.remove("active"));
+    button.classList.add("active");
+    activeTab = button.dataset.tab;
+    render();
+  };
+});
+
+$("docRows").onclick = async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const record = records.find(x => x.id === button.dataset.id);
+  if (!record) return;
+
+  try {
+    if (button.dataset.action === "edit") openForm(record);
+    if (button.dataset.action === "view") await signedFile(record.file_path);
+    if (button.dataset.action === "delete" && confirm("Delete this document record and its uploaded file?")) {
+      if (record.file_path) {
+        const {error: storageError} = await db.storage.from(BUCKET).remove([record.file_path]);
+        if (storageError) throw storageError;
+      }
+      const {error} = await db.from("documents").delete().eq("id", record.id);
+      if (error) throw error;
+      await load();
+    }
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+$("docForm").onsubmit = async event => {
+  event.preventDefault();
+  $("saveBtn").disabled = true;
+  msg("formMsg", "Saving...");
+
+  try {
+    if (!currentUser) throw new Error("Please sign in again.");
+    const id = $("docId").value || crypto.randomUUID();
+    const old = records.find(x => x.id === id);
+    const file = $("file").files[0];
+    let path = old?.file_path || null;
+
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) throw new Error("File is larger than 15 MB.");
+      if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type))
+        throw new Error("Only PDF, JPG and PNG files are allowed.");
+
+      const ext = file.name.split(".").pop().toLowerCase();
+      const newPath = currentUser.id + "/" + id + "." + ext;
+      const {error} = await db.storage.from(BUCKET).upload(newPath, file, {
+        upsert:true, contentType:file.type
+      });
+      if (error) throw error;
+      if (path && path !== newPath) {
+        const {error: removeError} = await db.storage.from(BUCKET).remove([path]);
+        if (removeError) throw removeError;
+      }
+      path = newPath;
+    }
+
+    const payload = {
+      id,
+      scope:$("scope").value,
+      category:$("category").value,
+      title:$("title").value.trim(),
+      document_number:$("number").value.trim() || null,
+      holder_name:$("holder").value.trim(),
+      rank_or_type:$("rank").value.trim() || null,
+      issuer:$("issuer").value.trim() || null,
+      issue_date:$("issueDate").value || null,
+      expiry_date:$("expiryDate").value || null,
+      notes:$("notes").value.trim() || null,
+      file_path:path,
+      owner_id:currentUser.id
+    };
+
+    const {error} = await db.from("documents").upsert(payload);
+    if (error) throw error;
+
+    $("docModal").classList.add("hidden");
+    await load();
+  } catch (error) {
+    msg("formMsg", error.message);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+};
+
 start();
 </script>
-</body></html>
+</body>
+</html>
