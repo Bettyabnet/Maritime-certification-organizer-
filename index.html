@@ -538,6 +538,12 @@ async function scanDocument() {
 
     if (!combinedText.trim()) throw new Error("No readable text found. Try a clearer scan.");
     fillDocumentFields(combinedText);
+    const numberLines = combinedText
+  .split(/\r?\n/)
+  .filter(line => /MAA|DK2|00001|CERTIFICATE/i.test(line));
+
+alert("TEXT READ BY SCANNER:\n\n" +
+  (numberLines.join("\n") || "Certificate number not detected"));
   } catch (error) {
     $("scanMsg").textContent = "Scanning error: " + error.message;
   } finally {
