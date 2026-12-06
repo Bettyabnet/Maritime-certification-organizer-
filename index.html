@@ -113,7 +113,52 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function configured(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_")}
 function status(date){if(!date)return {label:"No expiry date",cls:"pill"};let d=new Date(date+"T23:59:59"),days=Math.ceil((d-new Date())/86400000);if(days<0)return{label:"Expired",cls:"pill expired"};if(days<=90)return{label:days+" days left",cls:"pill soon"};return{label:"Valid",cls:"pill valid"}}
 function msg(id,t){$(id).textContent=t||""}
-async function start(){if(!configured()){msg("loginMsg","Setup required: add your Supabase URL and anon key in the code first.");$("loginBtn").disabled=true;return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data}=await db.auth.getSession();if(data.session)await enter(data.session.user)}
+
+function showPasswordSetup() {
+  $("setPasswordPanel").classList.remove("hidden");
+  msg("loginMsg", "");
+  msg("passwordMsg", "");
+}
+
+async function start() {
+  if (!configured()) {
+    msg("loginMsg", "Supabase setup is required.");
+    $("loginBtn").disabled = true;
+    return;
+  }
+
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordSetup();
+    }
+  });
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    msg("loginMsg", error.message);
+    return;
+  }
+
+  const type = new URLSearchParams(
+    location.hash.replace(/^#/, "")
+  ).get("type");
+
+  if (data.session && (type === "invite" || type === "recovery")) {
+    showPasswordSetup();
+    return;
+  }
+
+  if (data.session) {
+    await enter(data.session.user);
+  }
+}
+
 async function enter(user){currentUser=user;$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await load()}
 async function load(){let {data,error}=await db.from("documents").select("*").order("created_at",{ascending:false});if(error){alert("Could not load documents: "+error.message);return}records=data||[];render()}
 function render(){let valid=0,soon=0,expired=0;records.forEach(r=>{let s=status(r.expiry_date);if(s.label==="Valid")valid++;else if(s.label==="Expired")expired++;else if(s.cls.includes("soon"))soon++});$("totalCount").textContent=records.length;$("validCount").textContent=valid;$("soonCount").textContent=soon;$("expiredCount").textContent=expired;
@@ -124,6 +169,80 @@ function openForm(r=null){$("docForm").reset();$("docId").value=r?.id||"";$("mod
 if(r){$("scope").value=r.scope;$("category").value=r.category;$("title").value=r.title;$("number").value=r.document_number||"";$("holder").value=r.holder_name;$("rank").value=r.rank_or_type||"";$("issuer").value=r.issuer||"";$("issueDate").value=r.issue_date||"";$("expiryDate").value=r.expiry_date||"";$("notes").value=r.notes||"";$("fileNote").textContent=r.file_path?"Existing file is attached. Upload a new file to replace it.":"No file attached."}else $("fileNote").textContent="Files are stored in a private cloud bucket.";
 msg("formMsg","");$("docModal").classList.remove("hidden")}
 async function signedFile(path){let {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,60);if(error)throw error;window.open(data.signedUrl,"_blank","noopener")}
+$("resetBtn").onclick = async () => {
+  msg("loginMsg", "");
+
+  const email = $("email").value.trim();
+
+  if (!email) {
+    msg("loginMsg", "Please enter the captain's email first.");
+    return;
+  }
+
+  $("resetBtn").disabled = true;
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: location.origin + location.pathname
+      }
+    );
+
+    if (error) throw error;
+
+    msg("loginMsg",
+      "Password setup email sent. Please check your inbox."
+    );
+  } catch (error) {
+    msg("loginMsg", error.message);
+  } finally {
+    $("resetBtn").disabled = false;
+  }
+};
+
+$("savePasswordBtn").onclick = async () => {
+  msg("passwordMsg", "");
+
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if (password.length < 8) {
+    msg("passwordMsg", "Password must be at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    msg("passwordMsg", "Passwords do not match.");
+    return;
+  }
+
+  $("savePasswordBtn").disabled = true;
+
+  try {
+    const { data, error } = await db.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    $("setPasswordPanel").classList.add("hidden");
+    $("newPassword").value = "";
+    $("confirmPassword").value = "";
+
+    history.replaceState(null, "", location.pathname);
+
+    msg("loginMsg", "Password updated successfully.");
+
+    if (data.user) {
+      await enter(data.user);
+    }
+  } catch (error) {
+    msg("passwordMsg", error.message);
+  } finally {
+    $("savePasswordBtn").disabled = false;
+  }
+};
 $("loginBtn").onclick=async()=>{msg("loginMsg","");let {error,data}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)msg("loginMsg",error.message);else await enter(data.user)};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("addBtn").onclick=()=>openForm();$("cancelBtn").onclick=()=>$("docModal").classList.add("hidden");$("search").oninput=render;
