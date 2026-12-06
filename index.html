@@ -224,7 +224,165 @@ function ocrConvertDate(value) {
   return isNaN(date) ? "" : date.toISOString().slice(0, 10);
 }
 
+
 function fillDocumentFields(raw) {
+  const lines = raw.split(/\r?\n/)
+    .map(x => x.trim())
+    .filter(Boolean);
+
+  const text = lines.join(" ").replace(/\s+/g, " ");
+  const lower = text.toLowerCase();
+
+  function extract(pattern) {
+    const m = text.match(pattern);
+    return m && m[1] ? m[1].trim() : "";
+  }
+
+  function parseDate(value) {
+    if (!value) return "";
+
+    const months = {
+      jan: 1, feb: 2, mar: 3, apr: 4,
+      may: 5, jun: 6, jul: 7, aug: 8,
+      sep: 9, oct: 10, nov: 11, dec: 12
+    };
+
+    let m = value.match(
+      /(\d{1,2})[\s./-]*([A-Za-z]{3,9})[\s.,/-]*(\d{4})/i
+    );
+
+    if (m) {
+      const day = Number(m[1]);
+      const month = months[m[2].slice(0, 3).toLowerCase()];
+      const year = Number(m[3]);
+
+      if (month && day <= 31)
+        return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    }
+
+    m = value.match(
+      /([A-Za-z]{3,9})[\s./-]+(\d{1,2}),?[\s./-]+(\d{4})/i
+    );
+
+    if (m) {
+      const month = months[m[1].slice(0, 3).toLowerCase()];
+      const day = Number(m[2]);
+      const year = Number(m[3]);
+
+      if (month && day <= 31)
+        return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    }
+
+    return ocrConvertDate(value);
+  }
+
+  // Document name
+  let title = "";
+
+  if (/certificate of competency|standards of training.*watchkeeping/i.test(text))
+    title = "Certificate of Competency";
+  else if (/medical certificate/i.test(text))
+    title = "Medical Certificate";
+  else if (/passport/i.test(text))
+    title = "Passport";
+  else if (/seaman.?s book/i.test(text))
+    title = "Seaman's Book";
+  else
+    title = lines.find(x =>
+      /certificate|licence|license|passport/i.test(x)
+    ) || "";
+
+  // Certificate number
+  let number = extract(
+    /certificate\s*(?:no\.?|number|#)\s*[:#.]?\s*([A-Z0-9][A-Z0-9/-]{5,35})/i
+  );
+
+  if (!number) {
+    number = extract(
+      /\b(MAA\/[A-Z0-9/-]{6,35})\b/i
+    );
+  }
+
+  // Certificate holder
+  let holder = extract(
+    /(?:name of holder|holder name|full name|seafarer name)\s*[:.-]?\s*([A-Z][A-Z ,.'-]{4,65})/i
+  );
+
+  if (!holder) {
+    holder = extract(
+      /certifies that\s+(.{4,65}?),?\s+has been found duly qualified/i
+    );
+  }
+
+  // Rank or capacity
+  let rank = extract(
+    /(?:rank|capacity|position)\s*[:.-]\s*([A-Z][A-Z ,'-]{2,45})/i
+  );
+
+  if (!rank) {
+    const capacity = lines.find(x =>
+      /\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i.test(x)
+    );
+
+    if (capacity) {
+      const match = capacity.match(
+        /\b(chief mate|chief officer|master|second officer|third officer|able seafarer|ordinary seaman)\b/i
+      );
+      if (match) rank = match[1];
+    }
+  }
+
+  // Issuing authority
+  const issuer = lines.find(x =>
+    /maritime administration|maritime authority|marine department|coast guard|ministry of transport|bureau veritas|lloyd/i.test(x)
+  ) || "";
+
+  // Issue and expiry dates
+  let issue = extract(
+    /date of issue\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i
+  );
+
+  let expiry = extract(
+    /(?:date of expiry|expiry date|valid until|valid to|until)\s*[:.-]?\s*([A-Za-z0-9,./ -]{6,25})/i
+  );
+
+  // Fill only fields for which information was recognized.
+  if (title) $("title").value = title;
+  if (number) $("number").value = number;
+  if (holder) $("holder").value = holder;
+  if (rank) $("rank").value = rank;
+  if (issuer) $("issuer").value = issuer;
+
+  const issueDate = parseDate(issue);
+  const expiryDate = parseDate(expiry);
+
+  if (issueDate) $("issueDate").value = issueDate;
+  if (expiryDate) $("expiryDate").value = expiryDate;
+
+  // Category recognition
+  if (/medical certificate|medical examination/i.test(text))
+    $("category").value = "Medical Certificate";
+  else if (/passport|seaman.?s book/i.test(text))
+    $("category").value = "Passport / Seaman's Book";
+  else if (/gmdss|radio operator/i.test(text))
+    $("category").value = "GMDSS / Radio";
+  else if (/ecdis/i.test(text))
+    $("category").value = "ECDIS / Navigation";
+  else if (/certificate of competency|standards of training.*watchkeeping/i.test(text))
+    $("category").value = "Certificate of Competency";
+  else if (/stcw|basic safety|survival craft/i.test(text))
+    $("category").value = "STCW / Safety Training";
+
+  // Record type
+  if (/vessel name|ship name|imo number|certificate of registry/i.test(text))
+    $("scope").value = "vessel";
+  else if (/seafarer|crew member|certifies that/i.test(text))
+    $("scope").value = "crew";
+
+  $("scanMsg").textContent =
+    "Scanning complete. Please review all extracted details before saving.";
+}
+
   const lines = raw.split(/\r?\n/)
     .map(x => x.trim())
     .filter(Boolean);
