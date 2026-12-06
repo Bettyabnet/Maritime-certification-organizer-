@@ -448,6 +448,7 @@ $("savePasswordBtn").onclick = async () => {
 };
 $("loginBtn").onclick=async()=>{msg("loginMsg","");let {error,data}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)msg("loginMsg",error.message);else await enter(data.user)};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("scanBtn").onclick=scanDocument;
 $("addBtn").onclick=()=>openForm();$("cancelBtn").onclick=()=>$("docModal").classList.add("hidden");$("search").oninput=render;
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;render()});
 $("docRows").onclick=async e=>{let b=e.target.closest("button[data-action]");if(!b)return;let r=records.find(x=>x.id===b.dataset.id);try{if(b.dataset.action==="edit")openForm(r);if(b.dataset.action==="view")await signedFile(r.file_path);if(b.dataset.action==="delete"&&confirm("Delete this document record and its uploaded file?")){if(r.file_path)await db.storage.from(BUCKET).remove([r.file_path]);let {error}=await db.from("documents").delete().eq("id",r.id);if(error)throw error;await load()}}catch(err){alert(err.message)}};
